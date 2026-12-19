@@ -1,12 +1,12 @@
 ﻿# FeatureHub
 
-A WIP(!) feature flag management system built with **.NET 10** using **Clean Architecture** and **CQRS** with support for multiple projects and environments. The API is designed for use with client SDKs to enable dynamic feature toggling in applications.
+A WIP(!) feature flag management system built with **.NET 11** using **Clean Architecture** and **CQRS** with support for multiple projects and environments. The API is designed for use with client SDKs to enable dynamic feature toggling in applications.
 
 ## Technology Stack
 
 | Layer | Technology |
 |---|---|
-| **Runtime** | .NET 10.0 |
+| **Runtime** | .NET 11.0 |
 | **Database** | PostgreSQL 15+ (via Npgsql) |
 | **ORM** | Entity Framework Core |
 | **CQRS** | Paramore.Brighter (commands), Paramore.Darker (queries) |
