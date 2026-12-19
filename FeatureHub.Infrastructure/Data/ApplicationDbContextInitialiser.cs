@@ -16,7 +16,6 @@ public static class InitialiserExtensions
 
         var initialiser = scope.ServiceProvider.GetRequiredService<ApplicationDbContextInitialiser>();
 
-        //await initialiser.InitialiseAsync();
         await initialiser.SeedAsync();
     }
 }
@@ -121,6 +120,7 @@ public class ApplicationDbContextInitialiser
             _context.Projects.Add(new Project { OwnerId = administrator.Id, Name = "Admin Project 1" });
             _context.Projects.Add(new Project { OwnerId = user.Id, Name = "User Project 1" });
             _context.Projects.Add(new Project { OwnerId = demoUser.Id, Name = "Demo Project 1" });
+            await _context.SaveChangesAsync();
         }
 
         var demoProject = _context.Projects.FirstOrDefault(p => p.Name == "Demo Project 1");
@@ -128,6 +128,7 @@ public class ApplicationDbContextInitialiser
         if (demoProject != null && !_context.Environments.Any(e => e.ProjectId == demoProject.Id))
         {
             _context.Environments.Add(new Domain.Entities.Environment { ProjectId = demoProject.Id, Name = "Demo Environment 1", Token = "123e4567e89b12d3a456426614174000" });
+            await _context.SaveChangesAsync();
         }
 
         var demoEnvironment = _context.Environments.FirstOrDefault(e => e.Name == "Demo Environment 1");
@@ -137,8 +138,7 @@ public class ApplicationDbContextInitialiser
             _context.FeatureFlags.Add(new FeatureFlag { EnvironmentId = demoEnvironment.Id, Name = "demo_feature_flag_1", Value = true });
             _context.FeatureFlags.Add(new FeatureFlag { EnvironmentId = demoEnvironment.Id, Name = "demo_feature_flag_2", Value = false });
             _context.FeatureFlags.Add(new FeatureFlag { EnvironmentId = demoEnvironment.Id, Name = "demo_feature_flag_3", Value = true, Data = "{ \"data\": \"some data here\" }" });
+            await _context.SaveChangesAsync();
         }
-
-        await _context.SaveChangesAsync();
     }
 }
