@@ -13,7 +13,7 @@ A WIP(!) feature flag management system built with **.NET 11** using **Clean Arc
 | **Validation** | FluentValidation |
 | **Auth** | ASP.NET Core Identity + JWT Bearer |
 | **API Docs** | OpenAPI + Swashbuckle/SwaggerUI |
-| **Tests** | xUnit, Moq, MockQueryable |
+| **Tests** | xUnit, Moq, MockQueryable, Testcontainers |
 
 ## REST API endpoints
 
