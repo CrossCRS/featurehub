@@ -1,8 +1,10 @@
-﻿using FeatureHub.Api.Models.Auth;
+﻿using FeatureHub.Api.Infrastructure;
+using FeatureHub.Api.Models.Auth;
 using FeatureHub.Application.Auth.Commands.Login;
 using FeatureHub.Application.Auth.Commands.RefreshToken;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Paramore.Brighter;
 
 namespace FeatureHub.Api.Controllers;
@@ -19,6 +21,7 @@ public class AuthController : ControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting(AuthRateLimiting.LoginPolicy)]
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest loginRequest)
     {
@@ -29,6 +32,7 @@ public class AuthController : ControllerBase
     }
 
     [AllowAnonymous]
+    [EnableRateLimiting(AuthRateLimiting.RefreshPolicy)]
     [HttpPost("refresh")]
     public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequest refreshTokenRequest)
     {

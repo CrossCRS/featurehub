@@ -25,4 +25,8 @@
     <ProjectReference Include="..\FeatureHub.Infrastructure\FeatureHub.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="FeatureHub.Api.Tests" />
+  </ItemGroup>
+
 </Project>
