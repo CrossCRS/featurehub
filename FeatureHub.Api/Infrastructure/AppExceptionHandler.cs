@@ -1,4 +1,5 @@
-﻿using FeatureHub.Application.Common.Exceptions;
+﻿using System.Globalization;
+using FeatureHub.Application.Common.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -38,6 +39,13 @@ public class AppExceptionHandler : IExceptionHandler
                 Type = "https://tools.ietf.org/html/rfc9110#section-15.5.2",
                 Detail = e.Message
             },
+            AccountLockedOutException e => new ProblemDetails
+            {
+                Status = (int?)e.StatusCode,
+                Title = "Account temporarily locked",
+                Type = "https://tools.ietf.org/html/rfc9110#section-15.5.12",
+                Detail = e.Message
+            },
             ForbiddenAccessException e => new ProblemDetails
             {
                 Status = (int?)e.StatusCode,
@@ -69,6 +77,11 @@ public class AppExceptionHandler : IExceptionHandler
         }
 
         httpContext.Response.StatusCode = problemDetails.Status ?? StatusCodes.Status500InternalServerError;
+
+        if (exception is AccountLockedOutException lockedOut)
+        {
+            httpContext.Response.Headers.RetryAfter = lockedOut.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+        }
 
         return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
         {

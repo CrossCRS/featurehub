@@ -1,4 +1,5 @@
-﻿using FeatureHub.Application.Common.Interfaces.Identity;
+﻿using FeatureHub.Application.Common.Exceptions;
+using FeatureHub.Application.Common.Interfaces.Identity;
 using FeatureHub.Application.Common.Models.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
@@ -7,13 +8,21 @@ namespace FeatureHub.Infrastructure.Identity;
 
 public class IdentityService : IIdentityService
 {
+    private const int DefaultLockoutSeconds = 300;
+
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
     private readonly IJwtTokenService<ApplicationUser> _tokenService;
     private readonly IConfiguration _configuration;
 
-    public IdentityService(UserManager<ApplicationUser> userManager, IJwtTokenService<ApplicationUser> tokenService, IConfiguration configuration)
+    public IdentityService(
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
+        IJwtTokenService<ApplicationUser> tokenService,
+        IConfiguration configuration)
     {
         _userManager = userManager;
+        _signInManager = signInManager;
         _tokenService = tokenService;
         _configuration = configuration;
     }
@@ -30,7 +39,19 @@ public class IdentityService : IIdentityService
         if (user == null)
             return null;
 
-        if (!await _userManager.CheckPasswordAsync(user, password))
+        var result = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: true);
+
+        if (result.IsLockedOut)
+        {
+            var lockoutEnd = await _userManager.GetLockoutEndDateAsync(user);
+            var retryAfter = lockoutEnd.HasValue
+                ? (int)Math.Ceiling((lockoutEnd.Value - DateTimeOffset.UtcNow).TotalSeconds)
+                : DefaultLockoutSeconds;
+
+            throw new AccountLockedOutException(retryAfter);
+        }
+
+        if (!result.Succeeded)
             return null;
 
         var roles = await _userManager.GetRolesAsync(user);
