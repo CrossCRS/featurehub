@@ -13,7 +13,7 @@ A WIP(!) feature flag management system built with **.NET 11** using **Clean Arc
 | **Validation** | FluentValidation |
 | **Auth** | ASP.NET Core Identity + JWT Bearer |
 | **API Docs** | OpenAPI + Swashbuckle/SwaggerUI |
-| **Tests** | xUnit, Moq, MockQueryable |
+| **Tests** | xUnit, Moq, MockQueryable, Testcontainers |
 
 ## REST API endpoints
 
@@ -151,6 +151,12 @@ On first run in development, the database is automatically seeded with:
 | `demo` | `P@ssw0rd!` | Demo |
 
 ## Tests
-xUnit test project (partially) covering the Application layer. More tests to come :)
 
-Uses Moq for mocking and MockQueryable for EF Core IQueryable mocking.
+Run everything with:
+
+```bash
+dotnet test
+```
+
+- **`FeatureHub.Application.Tests`** — unit tests for the Application layer, using Moq and MockQueryable for EF Core `IQueryable` mocking.
+- **`FeatureHub.Api.Tests`** — integration tests that boot the real API in-process (`WebApplicationFactory`) with a PostgreSQL container (Testcontainers). **Docker must be running**
