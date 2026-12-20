@@ -31,6 +31,7 @@ public class Program
         }
 
         app.UseExceptionHandler();
+        app.UseRateLimiter();
 
         // Breaks custom headers (Authorization) on redirection
         // TODO: Use only HTTPS

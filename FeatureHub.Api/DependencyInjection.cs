@@ -10,6 +10,16 @@ public static class DependencyInjection
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
+        var loginLimits = builder.Configuration.GetSection("RateLimiting:Login").Get<AuthRateLimitOptions>() ?? new();
+        var refreshLimits = builder.Configuration.GetSection("RateLimiting:Refresh").Get<AuthRateLimitOptions>() ?? new();
+
+        builder.Services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(AuthRateLimiting.LoginPolicy, new AuthRateLimitPolicy(loginLimits));
+            options.AddPolicy(AuthRateLimiting.RefreshPolicy, new AuthRateLimitPolicy(refreshLimits));
+        });
+
         builder.Services.AddControllers();
         builder.Services.AddOpenApi(options =>
         {
