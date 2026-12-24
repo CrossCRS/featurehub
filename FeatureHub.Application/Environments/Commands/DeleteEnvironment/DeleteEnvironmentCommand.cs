@@ -50,6 +50,15 @@ public class DeleteEnvironmentCommandHandler : RequestHandlerAsync<DeleteEnviron
 
         environment.IsDeleted = true;
 
+        var featureFlags = await _context.FeatureFlags
+            .Where(f => f.EnvironmentId == command.EnvironmentId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var flag in featureFlags)
+        {
+            flag.IsDeleted = true;
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
         return await base.HandleAsync(command, cancellationToken);
