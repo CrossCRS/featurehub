@@ -32,7 +32,11 @@ public class GetPublicFeatureFlagsHandler : QueryHandlerAsync<GetPublicFeatureFl
     public override async Task<IEnumerable<PublicFeatureFlagDto>> ExecuteAsync(GetPublicFeatureFlags query, CancellationToken cancellationToken)
     {
         var environment = await _context.Environments
-            .Where(e => e.Token == query.EnvironmentToken && e.IsActive)
+            .Where(e => e.Token == query.EnvironmentToken
+                && e.IsActive
+                && e.Project != null
+                && e.Project.IsActive
+                && !e.Project.IsDeleted)
             .Include(e => e.FeatureFlags)
             .AsNoTracking()
             .FirstOrDefaultAsync(cancellationToken);
