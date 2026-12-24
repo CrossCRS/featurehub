@@ -51,10 +51,10 @@ public class ProjectLifecyclePublicFlagTests
 
         await using var db = CreateDbContext();
         var environment = await db.Environments
-            .IgnoreQueryFilters()
+            .IgnoreQueryFilters(["SoftDeleteFilter"])
             .SingleAsync(e => e.Id == environmentId);
         var flags = await db.FeatureFlags
-            .IgnoreQueryFilters()
+            .IgnoreQueryFilters(["SoftDeleteFilter"])
             .Where(f => f.EnvironmentId == environmentId)
             .ToListAsync();
 
@@ -93,7 +93,7 @@ public class ProjectLifecyclePublicFlagTests
 
         await using var db = CreateDbContext();
         var flags = await db.FeatureFlags
-            .IgnoreQueryFilters()
+            .IgnoreQueryFilters(["SoftDeleteFilter"])
             .Where(f => f.EnvironmentId == environmentId)
             .ToListAsync();
 
