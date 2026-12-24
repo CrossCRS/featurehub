@@ -48,6 +48,25 @@ public class DeleteProjectCommandHandler : RequestHandlerAsync<DeleteProjectComm
 
         project.IsDeleted = true;
 
+        var environments = await _context.Environments
+            .Where(e => e.ProjectId == command.ProjectId)
+            .ToListAsync(cancellationToken);
+
+        foreach (var environment in environments)
+        {
+            environment.IsDeleted = true;
+        }
+
+        var environmentIds = environments.Select(e => e.Id).ToList();
+        var featureFlags = await _context.FeatureFlags
+            .Where(f => environmentIds.Contains(f.EnvironmentId))
+            .ToListAsync(cancellationToken);
+
+        foreach (var flag in featureFlags)
+        {
+            flag.IsDeleted = true;
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
         return await base.HandleAsync(command, cancellationToken);

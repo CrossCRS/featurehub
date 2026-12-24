@@ -18,7 +18,15 @@ public class GetPublicFeatureFlagsTests
         var featureFlags = new List<FeatureFlag>();
 
         environments.AddRange([
-            new() { Id = 1, ProjectId = 1, Name = "Production", Token = "deadbeef000000000000000000000042", FeatureFlags = featureFlags },
+            new()
+            {
+                Id = 1,
+                ProjectId = 1,
+                Name = "Production",
+                Token = "deadbeef000000000000000000000042",
+                Project = new() { Id = 1, Name = "Project 1", OwnerId = "owner1", IsActive = true, IsDeleted = false },
+                FeatureFlags = featureFlags
+            },
         ]);
         var environmentsMockDbSet = environments.BuildMockDbSet();
 
@@ -48,7 +56,15 @@ public class GetPublicFeatureFlagsTests
         var featureFlags = new List<FeatureFlag>();
 
         environments.AddRange([
-            new() { Id = 1, ProjectId = 1, Name = "Production", Token = "deadbeef000000000000000000000042", FeatureFlags = featureFlags },
+            new()
+            {
+                Id = 1,
+                ProjectId = 1,
+                Name = "Production",
+                Token = "deadbeef000000000000000000000042",
+                Project = new() { Id = 1, Name = "Project 1", OwnerId = "owner1", IsActive = true, IsDeleted = false },
+                FeatureFlags = featureFlags
+            },
         ]);
         var environmentsMockDbSet = environments.BuildMockDbSet();
 
@@ -78,7 +94,15 @@ public class GetPublicFeatureFlagsTests
         var featureFlags = new List<FeatureFlag>();
 
         environments.AddRange([
-            new() { Id = 1, ProjectId = 1, Name = "Production", Token = "deadbeef000000000000000000000042", FeatureFlags = featureFlags },
+            new()
+            {
+                Id = 1,
+                ProjectId = 1,
+                Name = "Production",
+                Token = "deadbeef000000000000000000000042",
+                Project = new() { Id = 1, Name = "Project 1", OwnerId = "owner1", IsActive = true, IsDeleted = false },
+                FeatureFlags = featureFlags
+            },
         ]);
         var environmentsMockDbSet = environments.BuildMockDbSet();
 
@@ -112,6 +136,33 @@ public class GetPublicFeatureFlagsTests
         var handler = new GetPublicFeatureFlagsHandler(_mockContext.Object);
 
         var query = new GetPublicFeatureFlags("nonexistenttoken", null);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => handler.ExecuteAsync(query, CancellationToken.None));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public async Task GetPublicFeatureFlags_ShouldThrowNotFoundException_WhenProjectIsInactiveOrDeleted(bool isActive, bool isDeleted)
+    {
+        var environments = new List<Domain.Entities.Environment>
+        {
+            new()
+            {
+                Id = 1,
+                ProjectId = 1,
+                Name = "Production",
+                Token = "deadbeef000000000000000000000042",
+                IsActive = true,
+                Project = new() { Id = 1, Name = "Project 1", OwnerId = "owner1", IsActive = isActive, IsDeleted = isDeleted }
+            }
+        };
+        var environmentsMockDbSet = environments.BuildMockDbSet();
+
+        _mockContext.Setup(c => c.Environments).Returns(environmentsMockDbSet.Object);
+
+        var handler = new GetPublicFeatureFlagsHandler(_mockContext.Object);
+        var query = new GetPublicFeatureFlags("deadbeef000000000000000000000042", null);
 
         await Assert.ThrowsAsync<NotFoundException>(() => handler.ExecuteAsync(query, CancellationToken.None));
     }

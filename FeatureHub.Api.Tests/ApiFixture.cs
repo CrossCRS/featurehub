@@ -19,6 +19,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     private string? _previousConnectionString;
     private string? _previousSecretKey;
+    private string? _previousLoginPermitLimit;
 
     public string ConnectionString => _postgres.GetConnectionString();
 
@@ -39,14 +40,19 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         // are registered, so the key used by JWT auth and by login is identical.
         _previousConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection");
         _previousSecretKey = Environment.GetEnvironmentVariable("JwtSettings__SecretKey");
+        _previousLoginPermitLimit = Environment.GetEnvironmentVariable("RateLimiting__Login__PermitLimit");
         Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", ConnectionString);
         Environment.SetEnvironmentVariable("JwtSettings__SecretKey", SecretKey);
+        // Integration tests share one IP through TestServer; raise the fixed-window limit
+        // so repeated test runs within five minutes do not trip the production default.
+        Environment.SetEnvironmentVariable("RateLimiting__Login__PermitLimit", "200");
     }
 
     public override async ValueTask DisposeAsync()
     {
         Environment.SetEnvironmentVariable("ConnectionStrings__DefaultConnection", _previousConnectionString);
         Environment.SetEnvironmentVariable("JwtSettings__SecretKey", _previousSecretKey);
+        Environment.SetEnvironmentVariable("RateLimiting__Login__PermitLimit", _previousLoginPermitLimit);
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
     }
