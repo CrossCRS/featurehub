@@ -33,7 +33,7 @@ public class GetFeatureFlagsByEnvironmentHandler : QueryHandlerAsync<GetFeatureF
         _projectAuthorization = projectAuthorization;
     }
 
-    [ValidateRequest(step: 1)]
+    [ValidateQuery(step: 1)]
     public override async Task<IEnumerable<FeatureFlagDto>> ExecuteAsync(GetFeatureFlagsByEnvironment query, CancellationToken cancellationToken)
     {
         if (!await _projectAuthorization.UserCanAccessProjectAsync(query.ProjectId, query.UserId, cancellationToken))

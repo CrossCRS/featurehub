@@ -1,4 +1,5 @@
-﻿using FeatureHub.Application.Common.DTOs.Project;
+﻿using FeatureHub.Application.Common.Attributes;
+using FeatureHub.Application.Common.DTOs.Project;
 using FeatureHub.Application.Common.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using Paramore.Darker;
@@ -24,6 +25,7 @@ public class GetProjectsByOwnerHandler : QueryHandlerAsync<GetProjectsByOwner, I
         _context = context;
     }
 
+    [ValidateQuery(step: 1)]
     public override async Task<IEnumerable<ProjectDto>> ExecuteAsync(GetProjectsByOwner query, CancellationToken cancellationToken)
     {
         var projects = await _context.Projects

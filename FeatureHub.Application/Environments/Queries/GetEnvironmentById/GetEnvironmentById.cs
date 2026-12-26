@@ -34,7 +34,7 @@ public class GetEnvironmentByIdHandler : QueryHandlerAsync<GetEnvironmentById, E
         _projectAuthorization = projectAuthorization;
     }
 
-    [ValidateRequest(step: 1)]
+    [ValidateQuery(step: 1)]
     public override async Task<EnvironmentDto> ExecuteAsync(GetEnvironmentById query, CancellationToken cancellationToken)
     {
         var environment = await _context.Environments
