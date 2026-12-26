@@ -36,7 +36,7 @@ public class GetFeatureFlagByIdHandler : QueryHandlerAsync<GetFeatureFlagById, F
         _projectAuthorization = projectAuthorization;
     }
 
-    [ValidateRequest(step: 1)]
+    [ValidateQuery(step: 1)]
     public override async Task<FeatureFlagDto> ExecuteAsync(GetFeatureFlagById query, CancellationToken cancellationToken)
     {
         if (!await _projectAuthorization.UserCanAccessProjectAsync(query.ProjectId, query.UserId, cancellationToken))

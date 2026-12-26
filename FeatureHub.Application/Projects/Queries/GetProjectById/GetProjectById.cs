@@ -32,7 +32,7 @@ public class GetProjectByIdHandler : QueryHandlerAsync<GetProjectById, ProjectDt
         _projectAuthorization = projectAuthorization;
     }
 
-    [ValidateRequest(step: 1)]
+    [ValidateQuery(step: 1)]
     public override async Task<ProjectDto> ExecuteAsync(GetProjectById query, CancellationToken cancellationToken)
     {
         var project = await _context.Projects

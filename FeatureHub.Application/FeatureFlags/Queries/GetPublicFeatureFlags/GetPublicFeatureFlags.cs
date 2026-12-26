@@ -28,7 +28,7 @@ public class GetPublicFeatureFlagsHandler : QueryHandlerAsync<GetPublicFeatureFl
         _context = context;
     }
 
-    [ValidateRequest(step: 1)]
+    [ValidateQuery(step: 1)]
     public override async Task<IEnumerable<PublicFeatureFlagDto>> ExecuteAsync(GetPublicFeatureFlags query, CancellationToken cancellationToken)
     {
         var environment = await _context.Environments
