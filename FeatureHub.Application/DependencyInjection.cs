@@ -20,6 +20,7 @@ public static class DependencyInjection
         builder.Services.AddValidatorsFromAssemblies([Assembly.GetExecutingAssembly()]);
 
         builder.Services.AddTransient(typeof(ValidationHandler<>));
+        builder.Services.AddTransient(typeof(ValidationQueryDecorator<,>));
 
         builder.Services.AddBrighter()
             .AutoFromAssemblies([Assembly.GetExecutingAssembly()])
